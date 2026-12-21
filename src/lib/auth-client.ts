@@ -2,9 +2,17 @@
 import { createAuthClient } from "better-auth/react";
 
 import {
-  jwtClient,
+  adminClient,
   inferAdditionalFields,
+  jwtClient,
 } from "better-auth/client/plugins";
+
+import {
+  ac,
+  admin,
+  patient,
+  operator,
+} from "./auth/permissions";
 
 export const authClient = createAuthClient({
   baseURL:
@@ -12,11 +20,17 @@ export const authClient = createAuthClient({
     "http://localhost:5000",
 
   plugins: [
+    adminClient({
+      ac,
+      roles: {
+        admin,
+        patient,
+        operator,
+      },
+    }),
+
     inferAdditionalFields({
       user: {
-        role: {
-          type: "string",
-        },
         requestedRole: {
           type: "string",
         },
