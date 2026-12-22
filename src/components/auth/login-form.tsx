@@ -401,7 +401,7 @@ export default function LoginForm() {
               {/* Registration Link */}
 
               <p className="text-center text-sm text-slate-600">
-                Don't have an account?{" "}
+                Dont have an account?{" "}
                 <Link
                   href="/register/patient"
                   className="font-semibold text-teal-700 hover:text-teal-800"
