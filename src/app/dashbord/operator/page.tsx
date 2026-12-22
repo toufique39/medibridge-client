@@ -5,7 +5,7 @@ import {
   Wallet,
   UserRoundCheck,
 } from "lucide-react";
-
+import Link from "next/link";
 export default function OperatorDashboardPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-10">
@@ -80,6 +80,12 @@ export default function OperatorDashboardPage() {
                 </p>
             </div>
           ))}
+          <Link
+  href="/dashboard/operator/verification"
+  className="mt-4 inline-flex h-10 items-center rounded-lg bg-amber-700 px-4 text-sm font-semibold text-white transition hover:bg-amber-800"
+>
+  Complete Professional Verification
+</Link>
 
         </div>
       </div>
