@@ -64,3 +64,9 @@ export interface DoctorSearchParams {
   page?: number;
   limit?: number;
 }
+
+export interface PublicPlatformStats {
+  verifiedSpecialists: number;
+  activeClinics: number;
+  completedConsultations: number;
+}

@@ -1,6 +1,7 @@
 import type {
   DoctorSearchParams,
   DoctorSearchResponse,
+  PublicPlatformStats,
 } from "@/types/public";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -117,4 +118,24 @@ export async function getPublicDepartments() {
     }
 
     return result.data.departments;
+}
+
+
+export async function getPublicPlatformStats(): Promise<PublicPlatformStats | null> {
+  try {
+    const response = await fetch(`${API_URL}/api/public/stats`, {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch platform statistics");
+    }
+
+    const result = await response.json();
+
+    return result.data as PublicPlatformStats;
+  } catch (error) {
+    console.error("Platform statistics error:", error);
+    return null;
+  }
 }
