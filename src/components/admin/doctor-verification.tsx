@@ -148,7 +148,11 @@ export default function DoctorVerification() {
   }, [status, page]);
 
   useEffect(() => {
-    void loadApplications();
+    const timeoutId = window.setTimeout(() => {
+      void loadApplications();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, [loadApplications, refreshKey]);
 
   // ========================================

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CreditCard,
 } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminDashboardPage() {
   return (
@@ -64,6 +65,20 @@ export default function AdminDashboardPage() {
               </p>
             </div>
           ))}
+
+          <Link href="/admin/doctors">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md">
+              <Stethoscope className="size-7 text-teal-600" />
+
+              <h2 className="mt-4 font-semibold text-slate-900">
+                Doctor Verification
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Review specialist applications.
+              </p>
+            </div>
+          </Link>
 
         </div>
 
