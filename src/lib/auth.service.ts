@@ -34,10 +34,13 @@ export async function registerPatient(
     email: input.email.trim().toLowerCase(),
     password: input.password,
     requestedRole: "patient",
-    ...(input.image ? { image: input.image } : {}),
-    callbackURL: "/",
+
+    ...(input.image?.trim()
+      ? { image: input.image.trim() }
+      : {}),
   });
 }
+
 
 // ========================================
 // 2. Operator Registration
@@ -51,8 +54,10 @@ export async function registerOperator(
     email: input.email.trim().toLowerCase(),
     password: input.password,
     requestedRole: "operator",
-    ...(input.image ? { image: input.image } : {}),
-    callbackURL: "/",
+
+    ...(input.image?.trim()
+      ? { image: input.image.trim() }
+      : {}),
   });
 }
 
