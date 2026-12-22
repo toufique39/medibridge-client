@@ -1,77 +1,119 @@
 
-import Link from "next/link";
+import DoctorDirectory from "@/components/doctors/doctor-directory";
+
+import {
+  getPublicDepartments,
+  searchPublicDoctors,
+} from "@/lib/public-data";
+
+import type {
+  DoctorSearchParams,
+} from "@/types/public";
+
+// ========================================
+// Helpers
+// ========================================
+
+function getSingleValue(
+  value: string | string[] | undefined
+): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function getValidNumber(
+  value: string | undefined
+): number | undefined {
+  if (!value || value.trim() === "") {
+    return undefined;
+  }
+
+  const parsed = Number(value);
+
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return undefined;
+  }
+
+  return parsed;
+}
+
+// ========================================
+// Doctors Page
+// ========================================
 
 interface DoctorsPageProps {
   searchParams: Promise<{
-    department?: string;
-    city?: string;
+    keyword?: string | string[];
+    department?: string | string[];
+    city?: string | string[];
+    minFee?: string | string[];
+    maxFee?: string | string[];
+    sort?: string | string[];
+    page?: string | string[];
   }>;
 }
 
 export default async function DoctorsPage({
   searchParams,
 }: DoctorsPageProps) {
-  const params = await searchParams;
+  const query = await searchParams;
 
-  const department = params.department || "";
-  const city = params.city || "";
+  const rawPage = Number(
+    getSingleValue(query.page) ?? 1
+  );
+
+  const page =
+    Number.isInteger(rawPage) &&
+    rawPage > 0 &&
+    rawPage <= 100000
+      ? rawPage
+      : 1;
+
+  const rawSort = getSingleValue(query.sort);
+
+  const allowedSorts = [
+    "rating_desc",
+    "experience_desc",
+    "newest",
+  ] as const;
+
+  const sort =
+    rawSort &&
+    allowedSorts.includes(
+      rawSort as (typeof allowedSorts)[number]
+    )
+      ? rawSort
+      : "rating_desc";
+
+  const filters: DoctorSearchParams = {
+    keyword: getSingleValue(query.keyword),
+    department: getSingleValue(query.department),
+    city: getSingleValue(query.city),
+
+    minFee: getValidNumber(
+      getSingleValue(query.minFee)
+    ),
+
+    maxFee: getValidNumber(
+      getSingleValue(query.maxFee)
+    ),
+
+    sort,
+    page,
+    limit: 9,
+  };
+
+  const [departments, doctorResult] =
+    await Promise.all([
+      getPublicDepartments(),
+      searchPublicDoctors(filters),
+    ]);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-20">
-
-      <div className="mx-auto max-w-4xl rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-
-        <p className="text-sm font-semibold uppercase tracking-wider text-teal-600">
-          MediBridge Specialist Search
-        </p>
-
-        <h1 className="mt-3 text-3xl font-bold text-slate-900">
-          Find Medical Specialists
-        </h1>
-
-        <p className="mt-3 text-slate-500">
-          Your selected search criteria:
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-
-          {department && (
-            <span className="rounded-full bg-teal-50 px-4 py-2 text-sm font-medium text-teal-700">
-              Specialty: {department}
-            </span>
-          )}
-
-          {city && (
-            <span className="rounded-full bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700">
-              City: {city}
-            </span>
-          )}
-
-        </div>
-
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-
-          <p className="font-semibold text-slate-800">
-            Doctor search results
-          </p>
-
-          <p className="mt-2 text-sm leading-6 text-slate-500">
-            The database-driven specialist catalog and filtering
-            functionality will be implemented in the next
-            development substep.
-          </p>
-
-        </div>
-
-        <Link
-          href="/"
-          className="mt-6 inline-flex items-center text-sm font-semibold text-teal-700 hover:text-teal-800"
-        >
-          ← Back to Homepage
-        </Link>
-
-      </div>
-
-    </main>
+    <DoctorDirectory
+      doctors={doctorResult.data.doctors}
+      departments={departments}
+      filters={filters}
+      pagination={doctorResult.data.pagination}
+    />
   );
 }
