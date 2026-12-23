@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   XCircle,
   Clock3,
+   Download
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -32,6 +33,9 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
 function formatMoney(amountMinor: number, currency: string) {
+
+
+    
   try {
     return new Intl.NumberFormat("en-BD", {
       style: "currency",
@@ -99,6 +103,78 @@ function PaymentCard({
 }) {
   const status = formatStatus(payment.status);
   const StatusIcon = status.icon;
+  const [isDownloading, setIsDownloading] = useState(false);
+  const isPaid = payment.status.toLowerCase() === "paid";
+
+  async function handleDownloadReceipt() {
+    if (!isPaid) {
+      toast.error("Receipt is available after payment confirmation.");
+      return;
+    }
+
+    setIsDownloading(true);
+
+    try {
+      const token = await getAccessToken();
+
+      if (!token) {
+        throw new Error("Please sign in again.");
+      }
+
+      const response = await fetch(
+        `${API_URL}/api/payments/${payment.id}/receipt`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include",
+          cache: "no-store",
+        },
+      );
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+
+        throw new Error(
+          result?.message ?? "Unable to download your receipt.",
+        );
+      }
+
+      const contentType = response.headers.get("content-type") ?? "";
+
+      if (!contentType.includes("application/pdf")) {
+        throw new Error("The server did not return a valid PDF receipt.");
+      }
+
+      const blob = await response.blob();
+      const fileUrl = URL.createObjectURL(blob);
+      const safeReference = payment.bookingReference.replace(
+        /[^a-zA-Z0-9_-]/g,
+        "-",
+      );
+
+      const link = document.createElement("a");
+      link.href = fileUrl;
+      link.download = `MediBridge-Receipt-${safeReference}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(fileUrl);
+
+      toast.success("Payment receipt downloaded successfully.");
+    } catch (error) {
+      console.error("Receipt download error:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to download the receipt.",
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  }
 
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
@@ -216,14 +292,30 @@ function PaymentCard({
         </div>
       )}
 
-      {/* Receipt will be added in the next substep. */}
-      {payment.status.toLowerCase() === "paid" && (
-        <div className="mt-6 flex items-center gap-2 border-t border-slate-100 pt-5 text-xs text-emerald-700">
-          <ReceiptText size={16} />
-          Payment record available. Downloadable receipt will be provided
-          through the receipt feature.
-        </div>
+     {/* PDF Receipt Download */}
+<div className="mt-6 border-t border-slate-100 pt-5">
+  {isPaid ? (
+    <button
+      type="button"
+      onClick={handleDownloadReceipt}
+      disabled={isDownloading}
+      className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {isDownloading ? (
+        <Loader2 size={17} className="animate-spin" />
+      ) : (
+        <Download size={17} />
       )}
+
+      {isDownloading ? "Preparing Receipt..." : "Download PDF Receipt"}
+    </button>
+  ) : (
+    <p className="flex items-center gap-2 text-xs text-slate-500">
+      <ReceiptText size={16} />
+      Receipt will be available after payment confirmation.
+    </p>
+  )}
+</div>
     </article>
   );
 }
