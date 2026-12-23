@@ -77,3 +77,11 @@ export interface PublicTestimonial {
   comment: string;
   createdAt: string;
 }
+
+
+export interface PublicClinic {
+  id: string;
+  name: string;
+  description: string;
+  city: string;
+}

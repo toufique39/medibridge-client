@@ -9,7 +9,7 @@ const API_URL =
   "http://localhost:5000";
 
 import type { PublicTestimonial } from "@/types/public";
-
+import type { PublicClinic } from "@/types/public";
 
 export async function searchPublicDoctors(
   filters: DoctorSearchParams
@@ -188,5 +188,27 @@ export async function getFeaturedDoctors() {
   } catch (error) {
     console.error("Featured doctors API error:", error);
     return [];
+  }
+}
+
+
+export async function getPublicClinics(): Promise<
+  PublicClinic[] | null
+> {
+  try {
+    const response = await fetch(`${API_URL}/api/public/clinics`, {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch medical centers");
+    }
+
+    const result = await response.json();
+
+    return result.data as PublicClinic[];
+  } catch (error) {
+    console.error("Public clinics API error:", error);
+    return null;
   }
 }
