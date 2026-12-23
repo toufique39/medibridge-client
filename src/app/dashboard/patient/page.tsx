@@ -1,10 +1,7 @@
 
-import {
-  CalendarDays,
-  Stethoscope,
-  CreditCard,
-  HeartPulse,
-} from "lucide-react";
+import Link from "next/link";
+
+
 
 export default function PatientDashboardPage() {
   return (
@@ -25,47 +22,23 @@ export default function PatientDashboardPage() {
           </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        
 
-          {[
-            {
-              title: "My Appointments",
-              description: "View scheduled consultations.",
-              icon: CalendarDays,
-            },
-            {
-              title: "Find Specialists",
-              description: "Discover healthcare professionals.",
-              icon: Stethoscope,
-            },
-            {
-              title: "Payment History",
-              description: "Review your transactions.",
-              icon: CreditCard,
-            },
-            {
-              title: "Saved Specialists",
-              description: "Access your preferred doctors.",
-              icon: HeartPulse,
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
-              <item.icon className="size-7 text-teal-600" />
+        <Link
+          href="/dashboard/patient/appointments"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
+        >
+          My Appointments
+        </Link>
+          
+           
 
-              <h2 className="mt-4 font-semibold text-slate-900">
-                {item.title}
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {item.description}
-              </p>
-            </div>
-          ))}
-
-        </div>
+        <Link
+          href="/dashboard/patient/payments"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
+        >
+          Payment History
+        </Link>
 
       </div>
     </main>
