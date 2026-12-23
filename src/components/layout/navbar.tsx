@@ -13,7 +13,6 @@ import {
   LogOut,
   Menu,
   X,
-  Stethoscope,
   Loader2,
 } from "lucide-react";
 
@@ -57,7 +56,12 @@ const navigationLinks = [
 {
   label: "Contact",
   href: "/contact",
+},
+{
+  label: "Profile Settings",
+  href: "/profile"
 }
+
 ];
 
 type UserRole = "patient" | "operator" | "admin";
