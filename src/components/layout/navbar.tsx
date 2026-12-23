@@ -50,6 +50,14 @@ const navigationLinks = [
   { label: "Clinics & Departments", href: "/departments" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "AI Health Assistant", href: "/ai-assistant" },
+  {
+  label: "About Us",
+  href: "/about",
+},
+{
+  label: "Contact",
+  href: "/contact",
+}
 ];
 
 type UserRole = "patient" | "operator" | "admin";
