@@ -70,3 +70,10 @@ export interface PublicPlatformStats {
   activeClinics: number;
   completedConsultations: number;
 }
+
+export interface PublicTestimonial {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
