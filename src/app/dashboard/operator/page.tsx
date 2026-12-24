@@ -86,6 +86,9 @@ export default function OperatorDashboardPage() {
 >
   Complete Professional Verification
 </Link>
+<Link href="/dashboard/operator/schedule">
+  Schedule & Availability
+</Link>
 
         </div>
       </div>
